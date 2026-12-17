@@ -26,3 +26,7 @@ python3 -m http.server 8000
 https://cheerzhang.github.io/word-garden/
 
 GitHub Pages 从 `main` 分支根目录发布，推送修改后会自动更新。
+
+## 句子收词
+
+在项目对话中发送荷兰语句子，助手会按 `AGENTS.md` 提取动词及固定搭配，归一为原形并去重后更新词库。新版本打开时会自动合并新增词，保留现有学习记录。

@@ -1,7 +1,11 @@
 const $=s=>document.querySelector(s),DAY=86400000,KEY='woord-b2-v1';
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
-let state={words:SEED,progress:{},days:{},goal:10};
+let state={words:SEED.map(w=>({...w})),progress:{},days:{},goal:10};
 try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.words)&&saved.progress&&saved.days)state={...state,...saved}}catch{}
+// Merge published vocabulary into existing local data without resetting progress.
+const wordKey=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('nl');
+function mergeSeed(){const ids=new Map(state.words.map(w=>[w.id,w])),keys=new Set(state.words.map(w=>wordKey(w.word)));for(const w of SEED){const old=ids.get(w.id);if(old&&wordKey(old.word)===wordKey(w.word)){Object.assign(old,w);continue}if(!old&&!keys.has(wordKey(w.word))){state.words.push({...w});keys.add(wordKey(w.word));ids.set(w.id,w)}}}
+mergeSeed();
 let current=null,revealed=false,installEvent=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',4500)}
